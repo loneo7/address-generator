@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真实地址生成器 - 美国地址生成器 日本地址生成器 英国德国海外真实地址 随机地址生成器</title>
+<meta name="description" content="真实地址生成器：从公开地图数据中提取真实存在的街道门牌地址，覆盖美国、日本、英国、德国、法国等15个国家，配套生成本地姓名与电话，支持保存备注、地图核对。">
+<style>
+:root{--bg:#f2f4f7;--surface:#fff;--text:#17202a;--dim:#6b7684;--border:#dde3ea;--accent:#1677ff;--accent2:#0e5fd6;--danger:#e5484d;--ok:#18a058}
+*{box-sizing:border-box} body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:26px;margin:10px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--dim);font-size:14px;margin-bottom:14px}
+.card{background:var(--surface);border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(20,40,60,.08);margin-top:12px}
+label{font-size:13px;color:var(--dim);display:block;margin:8px 0 4px}
+select,input[type=text]{width:100%;padding:11px;border:2px solid var(--border);border-radius:10px;font-size:16px;background:#fff;color:var(--text)}
+button{cursor:pointer;border:none;border-radius:10px;font-size:16px;font-weight:700;padding:12px 16px}
+.btn{background:var(--accent);color:#fff;width:100%;margin-top:12px}
+.btn:hover{background:var(--accent2)} .btn:disabled{opacity:.55}
+.btn2{background:#eef3fa;color:var(--text);border:2px solid var(--border)}
+.row{padding:10px 6px;border-bottom:1px dashed var(--border);cursor:pointer}
+.row:last-child{border-bottom:none}
+.row .k{font-size:12px;color:var(--dim)} .row .v{font-size:17px;font-weight:600;word-break:break-all}
+.row:active{background:#f0f6ff}
+.hint{font-size:13px;color:var(--dim);line-height:1.7}
+.err{color:var(--danger);font-size:14px;margin-top:8px;min-height:20px}
+.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--border);padding:7px 5px;text-align:left;vertical-align:top;word-break:break-all}
+.del{background:var(--danger);color:#fff;padding:5px 9px;font-size:12px;border-radius:7px}
+.links a{color:var(--accent);font-size:13px;margin-right:12px}
+#gate{max-width:440px;margin:60px auto 0}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:#17202a;color:#fff;padding:9px 18px;border-radius:99px;font-size:14px;display:none;z-index:9}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">已复制</div>
+
+<div id="gate" class="wrap" style="display:none">
+  <h1>真实地址生成器</h1>
+  <div class="sub">海外真实地址 · 美国 / 日本 / 英国 / 德国 等 15 国</div>
+  <div class="card">
+    <label>请输入授权码激活（格式 AG-XXXX-XXXX-XXXX）</label>
+    <input type="text" id="codeInput" placeholder="AG-____-____-____" autocomplete="off">
+    <button class="btn" id="activateBtn">激活</button>
+    <div class="err" id="gateErr"></div>
+    <p class="hint">授权码随购买发货，一码激活一台设备浏览器，激活后本机免重复输入。没有授权码请联系卖家邮箱：a7758658a@gmail.com。</p>
+  </div>
+</div>
+
+<div id="app" class="wrap" style="display:none">
+  <h1>Real Address Generator</h1>
+  <div class="sub">真实地址生成器 · 地址源自公开地图数据（OpenStreetMap）真实建筑门牌</div>
+  <div class="card">
+    <label>国家 Country</label>
+    <select id="countrySel"></select>
+    <label>城市 City</label>
+    <select id="citySel"></select>
+    <button class="btn" id="genBtn">生成新地址 Get Another Address</button>
+    <div class="err" id="genErr"></div>
+    <div id="result" style="display:none">
+      <div class="row" data-copy="name"><div class="k">姓名 Name（点击复制）</div><div class="v" id="rName"></div></div>
+      <div class="row" data-copy="gender"><div class="k">性别 Gender</div><div class="v" id="rGender"></div></div>
+      <div class="row" data-copy="phone"><div class="k">电话 Phone</div><div class="v" id="rPhone"></div></div>
+      <div class="row" data-copy="address"><div class="k">地址 Address</div><div class="v" id="rAddr"></div></div>
+      <div class="row" style="cursor:default"><div class="k">来源 Source</div><div class="v links" id="rSrc" style="font-size:13px;font-weight:400"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn2" style="flex:1" id="copyAllBtn">复制全部</button>
+        <button class="btn2" style="flex:1" id="saveBtn">保存地址 Save</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin:2px 0 8px">已保存 Saved</h3>
+    <div id="savedEmpty" class="hint">还没有保存的地址。</div>
+    <table id="savedTable" style="display:none"><thead><tr><th>操作</th><th>备注</th><th>姓名</th><th>电话</th><th>地址</th></tr></thead><tbody id="savedBody"></tbody></table>
+  </div>
+  <p class="hint" style="margin-top:14px">说明：街道地址来自 OpenStreetMap 公开数据中的真实建筑门牌，可点来源链接核对；姓名与电话为随机生成的合成信息，与该地址没有真实住户关系，电话收不到验证码，本工具仅供软件测试、表单填写练习等合规用途，不可用于实名认证或欺诈。地图数据 © OpenStreetMap contributors（ODbL）。生成器逻辑参考开源项目 Real Address Generator（MIT）。</p>
+</div>
+
+<script>
+const HASHES = new Set(["4f9d37faa48aad8082fceeb22da8c8e53870340b7257e2787c769d95fef0d112", "63623ede566baf922db9725d6bcbda8a160b008576254864e2d834e78306efe9", "8640f54b4aa2e3afef073688350d8ed94907a76e482ba5f56971febc82db7c96", "4c5fc02026d4112cc9d4977bc212d5b9946b03f267cb561de596b9931d686dbc", "cfbc967ae42423e0d5b25273f463d35309c381236b8d2af2b1affbbbd7f8b2ab", "ce45e73446cd65951510171f7284f4279b8f2c135ab95a14ea523edc661f118a", "0085988ac6c9fcfde8aa4b6a20c8268b6a69793479cb23d2773edaf3479a68e1", "8404463461de2d56226064c9fabf1175970f11d296acacc4d844ed7d42d7bdcd", "70b9e1dc5a4523c42d6673602623f6ae1d64a1724bc9eeac226b1f8d746d76f3", "8d6cea33c2de1585d02a1f253bdb813b7d0697b471700ab40f608c82c13f9e1f", "71135d2ad8fac58ea3f3a6d77b209514ccdb08b458e74b7faaadbef42a196de4", "190e1789e8bfddf39f09f8c99452041ba686257bce671ddfb650534d198a4334", "51ac60ac4bbcd4e7e2dfd0a62853e8559968c156211ae26f4d103849a4fccb8e", "99085fe3f5f0d44916677d01fc8d75ffa5c93334f3f14f53656c4b1a3b8ecd49", "9ca45f140ebdf46a13471cb5879c760cd713b79c8830bf899b6a4f99a0d424bb", "77f3a81b3abc1873993d0927a805af8399bd5082eb058e40a4c0d9486a91d8ef", "ccfbec5ae3b429ac1900717de4b2ad82d3a75b8e6c78d546e561ee793c9e520e", "2a79e0a30ff595125cc48d28a89fbdc53af4da9292fe1ef4c40c0571059c2fde", "bbf5ccb48ae752bbbbb19cc06a7189dd22581dce019d58049b0d27966bba1cad", "184c35645f03b61db8fd154caa023a9507785dbbcc7dfc3bbeb3660e5d1d4f68", "835f78d79771233c9d01b5d4a2b6b3f03185803ece04bb01e9063f9bbf3d5e73", "8d92cc6f0cb42c905969c8e5c2b48c736f638353ebcc0af81b7b59450041b7b2", "c764ed7fb642b123e2ad22757983e6ec15c6470c7b0a18f4f5fbb5d1b1e05760", "df5b167f4f4459c010e9d51ff45586e85bc5489df079286f5bdd159f0be435a7", "b84a72cd2736256a87128bfea61295c907b7bee690530eda0b1c0d356971c4bd", "b62e6cf3b7182155593dcfa992955b96af10b1ebb443008b2015241fda4266ad", "35b3744d987faac4a66e2f567278a6c9ceefd2aeb1b8a019715bd053e4ccdce6", "c9d5b527834715e14f94cc728c44bd95ad616636ead008b5097fd3743c83e5d0", "c2224d793fc2c37827a822441645eeeff4ea48fb447e5c42b3cf33640dace149", "d1a149f04cd0b1f54b0aa6d2323c8294bbabb7780922df93d474daa22997b0db", "7aca28922e5d24076190cafe169d631d187fbc75e2ac0440aa320efc9f4efe93", "b65759297d336dc52a8639e9f74e5de8dc51c299ba12d0e15c3cc656eeda017f", "1319bfbfeda71620329dc03db15f35163c3a3cf0191fcc847acb0778975f1417", "2d5fba35dab78a5c9ea2bce23b83f967f7e0474aa5b151bee4a7a8bd476fa428", "07cabf6fc5f40d7fbb31ffb321b43c3fe7b8c1445ce280350e0d90a70542d373", "cd62378ba5798fb560c1ec2302b358a1c3158feac7dc1b2280dbed161c998623", "90f58056f97d500f23054faa79b6acbd733fc3edd463a987a1aca04ab4f53c34", "0efa34a54249530d097ef286f54e6565f177c252ab75fd255fdf18954de1bac4", "44a68977a36185d5cad56ae0f7a3aa2dd55b2ca7052fe0c2b584e656d9a0deb3", "d2a365d934e9dd3e2490a64143263c4c3bb4d77ddb8e6d3c82e6d11572a5e078", "c04e464361cc2c6acb65b822e64c0522ea0af73da0e23d83a7998aff468793ee", "c2f28591012bf1d819ef0b1301bfbf5c78e9da83565ecf81a8340412584d98ef", "5efccae615f6edbfa9dc5889bfbef6d9405b26d1e69ca8bdbecd1b91beb15668", "f8813999464f0469d2898e3572e3be730305fa676bed76c3d8fa8b601d03f7ac", "d95b7f851e8a46249d7e892f7c59591de011737bd9f844855ffebbac48e7c36c", "6c58118a1e5d3e2edca1dba3047dcab4daf3725a12859d1457e52909f518b823", "006ac368020ed593495848576568e4ac09cde1c99038f20b62a12777b22b24c8", "375462c1cbaf78f1217df90d7de562c8cc293a2682a277d8b61997a80356a6f3", "820ca8eb93bacf7b48bb28ed6d81051e95929b7ff36b23e081a301af4f6d8c4a", "e6d18c2e7eb5eed2c0437030e824688696c6e322a2c352d103ba04c57f7d6f68", "9dcedf3860566564187521dd2daf12b89e4b56070a73cdce75edcaa34c740fed", "e11ad3f2e880f0eea15b4098c8598e0e97610f2fbb553ad12d475500c93cf489", "fb3f5282dad27451f1788cb15847dc3abe97b05d1a23b70ca412a5381672f6a2", "636c4b0a2a8e3497e27112e36e499828310d383890ded9a60b323fed0fae0060", "566f798915ba228a716bf3a9995505e0d48fabd4ada4ba763aa88308859f053e", "fa39983f482320ab52ff2ce123f9dfdf3f09ccfd91ae9b668d650023b02ffc8b", "f6cc7652df9bcd23479dd6a61b0727bd1a836bc22bfc73e6ae6f8104e74ee0de", "47a15d0d3762511e1efc73fb2b31180e57d4734579ec846543d852e164b714ef", "fac58ae2a282c9d56c9924342a1732e82f3b871894c1cf5c3ed708a7dbef592c", "1d9a44ab1adbc44877240e85aae081b7598bfd918225835a5e7097cddb1a265b", "c0439467590321141437c6d093bd61b34ae8bc6739eaa624404f51c27ecf71dd", "5a8ea7a8863a28bd654638fd5833e7a92874156600ac5d5925b1120a4a9b99a8", "b067380bf1fc9a5aa11ed3b85162909685ed4a0636aee76024d8435eb410fa9e", "a6fb10f9f01be522d0ba611afd2abf80cb2df703500019852c5130bf7e40d8de", "872df709b9bf79253c63fe5c77a5995b86a1752a6b7cc31c9f11cf8c191e6825", "495ac2d79d691b2915e8f561b3da8316e579635be792c2bdefdcf5a55f57d12b", "9d1482d6761953c334d3dbebe13de03d3838bb6bf00d14284846abc16cb30679", "f970f870f15acdabe9d21a06275243bbf8e85d3fa86d14822b2f9c2e1db1a769", "7318bfa85ad3a5b136a93e55db017e18f504618499df87635ef194ba87295efe", "f1e6a8839f86b56fe3f18ffffbe517936f5972002bb2f607fd4bfed54c08bf27", "5c0ace8ac863436a83243a44046c69843f3ab528a81b959e52f6d7e4370ff5e4", "fe46fae127ce6bea57436c139fd72291116c9bf6caa0d3abd0a9f95613d0d312", "07468a2792dd898e271ae9c5a81c1e5e63a56165ad7adcf1bb7eddc5c2008609", "feeef0b49697da519d7ef06780d3c833571a24c04957a94436ccc820038c435b", "db8d3444b96ed4c6283b438d49ec6c65ae01d84e91d2ab061aaa5cfbe88f6387", "fb9f7bb682a376e45b107cae0cc29aefc6035bb7e78165e84b9e7fa1c9d9d544", "f721a6e40181807947c507ebb8aab635f75ae4747b7c005d489c1fce0e55d41f", "caa18464ec76ff3190b486d1e7ea45854f8b4d7b153ae69d95978af19416a06c", "b28d258e8856b659d79927587474d3bb5a5102d9b325e3b699b5076b3e0bab5a", "953b9ede908faa43e842f9d75b991ee4d77ab4bee1a3ff8722e994db2f562acb", "759d4c9c9f1e40e08a8136eea94502e9c79befe1c1f25cb577ef8816309e8b13", "685f2113122d45e5680cf7b88bfead9074b29253d29e0e2d98a5d1499e20278d", "86768bcf04c0dc4c1bfd07a64e9cca3c2115c64b5360fa0bbdb4e165c8e49ecb", "92e5199b003ff0512a61b60a660256d0f9ae281bcb4010c06b13a19145153089", "09aff57c25e5777267ba087b1fd11d521e27f6d176e6591dc2fc0f748ff7e9be", "51fb1185760b2a5ab27f27d84f9aed74a64cc15761a321bb9f11ccc1db320753", "4847c4a6f8b3044647a12cd886625e4e50b2dffe105d1220c998cfe4cccac066", "f30f45ec4fcff79d8406cad73c8d1685179e04bea7413f31b1d303c082e6fe8e", "c9930e0b392752233d1784f5435ab5afe6c7b6c85096210c48dd0c2e5c218505", "3b056883da0d01131a75e8164825bb8223649c95ae469c6f537b216edc8fbdd3", "e6180d5add91bbf433897df0f5fae9150e886f3d2b16685821a61f3c5802016a", "9f4a4674629218c0eb6c0ef87db2865de60b1c591df96cc534c0ab52c8cc0c78", "dce83c9548e7396ae0ae1f989ac46ec488b23e10b92d2f6fc07827e955520ef7", "6896e22169976e167950f15e5bdf3fa9eb17dd8ced0a8c6cdf9b2bfa804d1c3f", "f1c2ef6225c0a65aca24c8526ed233d72fb35e0ffb54e2c067b1cf9a812b6eb9", "7b3e9c326e1b914bead083ea9f3b5d999948a7cd4ea73e5bde9bda04136d4b50", "213c0f9751dc8ae2ba0a6214989ee31ddc4f4f0e7a63172bdade98d5960cd351", "ba901bb71c6fbf953b0879f1c8c9f7332eab51f3ff5fc7d145447e7cc3085b01", "ba721f10dcbb4c848f9dbbf4738d21ecca0ed84cf6ca46e7ac54d5d5e3afa6ef", "38877ba1d55f925b4c18cc136aee21004a816340e2aca9a85cd90a25df559c00"]);
+async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function checkGate(){
+  const h=localStorage.getItem('ag_activated');
+  if(h && HASHES.has(h)){showApp();return}
+  document.getElementById('gate').style.display='block';
+}
+async function activate(){
+  const v=document.getElementById('codeInput').value.trim().toUpperCase();
+  const err=document.getElementById('gateErr');
+  if(!v){err.textContent='请输入授权码';return}
+  const h=await sha256hex(v);
+  if(HASHES.has(h)){localStorage.setItem('ag_activated',h);showApp()}
+  else{err.textContent='授权码不正确，请核对后重试'}
+}
+function showApp(){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';renderSaved()}
+document.getElementById('activateBtn').onclick=activate;
+document.getElementById('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')activate()});
+
+const CITIES={
+US:{label:'United States 美国',cities:[
+ {n:'New York 纽约',bbox:[40.70,-74.02,40.78,-73.95],city:'New York',region:'NY',ac:['212','718','917','646','347']},
+ {n:'Los Angeles 洛杉矶',bbox:[34.00,-118.30,34.08,-118.20],city:'Los Angeles',region:'CA',ac:['213','310','323','424','818']},
+ {n:'San Francisco 旧金山',bbox:[37.74,-122.45,37.80,-122.38],city:'San Francisco',region:'CA',ac:['415','628']},
+ {n:'Chicago 芝加哥',bbox:[41.85,-87.68,41.92,-87.60],city:'Chicago',region:'IL',ac:['312','773','872']},
+ {n:'Seattle 西雅图',bbox:[47.58,-122.36,47.64,-122.30],city:'Seattle',region:'WA',ac:['206','425']}]},
+UK:{label:'United Kingdom 英国',cities:[
+ {n:'London 伦敦',bbox:[51.49,-0.14,51.53,-0.10],city:'London',region:'England'},
+ {n:'Manchester 曼彻斯特',bbox:[53.46,-2.26,53.50,-2.22],city:'Manchester',region:'England'}]},
+DE:{label:'Germany 德国',cities:[
+ {n:'Berlin 柏林',bbox:[52.50,13.35,52.55,13.45],city:'Berlin',region:'Berlin'},
+ {n:'Munich 慕尼黑',bbox:[48.12,11.55,48.16,11.60],city:'Munich',region:'Bavaria'}]},
+FR:{label:'France 法国',cities:[
+ {n:'Paris 巴黎',bbox:[48.84,2.32,48.88,2.38],city:'Paris',region:'Île-de-France'},
+ {n:'Lyon 里昂',bbox:[45.74,4.82,45.78,4.86],city:'Lyon',region:'Auvergne-Rhône-Alpes'}]},
+JP:{label:'Japan 日本',cities:[
+ {n:'Tokyo 东京',bbox:[35.66,139.68,35.72,139.78],city:'Tokyo',region:'Tokyo'},
+ {n:'Osaka 大阪',bbox:[34.67,135.48,34.71,135.53],city:'Osaka',region:'Osaka'}]},
+KR:{label:'South Korea 韩国',cities:[
+ {n:'Seoul 首尔',bbox:[37.54,126.95,37.58,127.02],city:'Seoul',region:'Seoul'},
+ {n:'Busan 釜山',bbox:[35.16,129.05,35.20,129.10],city:'Busan',region:'Busan'}]},
+AU:{label:'Australia 澳大利亚',cities:[
+ {n:'Sydney 悉尼',bbox:[-33.89,151.19,-33.85,151.23],city:'Sydney',region:'NSW'},
+ {n:'Melbourne 墨尔本',bbox:[-37.83,144.95,-37.79,144.99],city:'Melbourne',region:'VIC'}]},
+CA:{label:'Canada 加拿大',cities:[
+ {n:'Toronto 多伦多',bbox:[43.63,-79.42,43.68,-79.36],city:'Toronto',region:'ON',ac:['416','647','437']},
+ {n:'Vancouver 温哥华',bbox:[49.24,-123.14,49.29,-123.08],city:'Vancouver',region:'BC',ac:['604','778','236']}]},
+IT:{label:'Italy 意大利',cities:[
+ {n:'Rome 罗马',bbox:[41.88,12.47,41.92,12.51],city:'Rome',region:'Lazio'},
+ {n:'Milan 米兰',bbox:[45.45,9.17,45.49,9.21],city:'Milan',region:'Lombardy'}]},
+ES:{label:'Spain 西班牙',cities:[
+ {n:'Madrid 马德里',bbox:[40.40,-3.72,40.44,-3.68],city:'Madrid',region:'Madrid'},
+ {n:'Barcelona 巴塞罗那',bbox:[41.37,2.16,41.41,2.20],city:'Barcelona',region:'Catalonia'}]},
+NL:{label:'Netherlands 荷兰',cities:[
+ {n:'Amsterdam 阿姆斯特丹',bbox:[52.35,4.87,52.39,4.92],city:'Amsterdam',region:'North Holland'},
+ {n:'Rotterdam 鹿特丹',bbox:[51.90,4.46,51.94,4.50],city:'Rotterdam',region:'South Holland'}]},
+SG:{label:'Singapore 新加坡',cities:[
+ {n:'Singapore 新加坡',bbox:[1.28,103.83,1.32,103.87],city:'Singapore',region:'Singapore'}]},
+HK:{label:'Hong Kong 中国香港',cities:[
+ {n:'Hong Kong 香港',bbox:[22.27,114.15,22.31,114.19],city:'Hong Kong',region:'Hong Kong'}]},
+TW:{label:'Taiwan 中国台湾',cities:[
+ {n:'Taipei 台北',bbox:[25.02,121.53,25.06,121.57],city:'Taipei',region:'Taipei'}]},
+CN:{label:'China 中国',cities:[
+ {n:'Beijing 北京',bbox:[39.89,116.38,39.93,116.43],city:'Beijing',region:'Beijing'},
+ {n:'Shanghai 上海',bbox:[31.21,121.46,31.25,121.50],city:'Shanghai',region:'Shanghai'}]}
+};
+const NAMES={
+US:{f:['James','Mary','John','Patricia','Robert','Jennifer','Michael','Linda','William','Elizabeth','David','Barbara','Richard','Susan','Joseph','Jessica'],l:['Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Rodriguez','Martinez','Hernandez','Lopez','Gonzalez','Wilson','Anderson','Thomas']},
+UK:{f:['Oliver','George','Harry','Jack','Jacob','Charlie','Thomas','Oscar','James','William','Olivia','Amelia','Isla','Ava','Grace','Sophia'],l:['Smith','Jones','Taylor','Brown','Williams','Wilson','Johnson','Davies','Robinson','Wright','Thompson','Evans','Walker','White','Roberts','Green']},
+DE:{f:['Lukas','Jonas','Finn','Paul','Leon','Felix','Maximilian','Elias','Hanna','Mia','Emma','Sophia','Lea','Marie','Lena','Anna'],l:['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Hoffmann','Schulz','Koch','Richter','Klein','Wolf','Neumann','Schwarz']},
+FR:{f:['Gabriel','Louis','Raphaël','Jules','Adam','Lucas','Léo','Hugo','Emma','Jade','Louise','Chloé','Ambre','Mia','Rose','Anna'],l:['Martin','Bernard','Dubois','Thomas','Robert','Richard','Petit','Durand','Leroy','Moreau','Simon','Laurent','Lefèvre','Michel','Garcia','David']},
+JP:{f:['Ren','Haruto','Sota','Yuto','Himari','Hina','Yui','Aoi','Ichika','Akari','Mei','Rin','Tsumugi','Mio','Yuna','Sakura'],l:['Sato','Suzuki','Takahashi','Tanaka','Watanabe','Ito','Yamamoto','Nakamura','Kobayashi','Kato','Yoshida','Yamada','Sasaki','Yamaguchi','Matsumoto','Inoue']},
+KR:{f:['Minjun','Seojun','Doyun','Jiho','Junu','Seoyeon','Seoyun','Jia','Jiwoo','Haeun','Jiyu','Suhyeon','Jihoo','Yeonwoo','Sua','Yuna'],l:['Kim','Lee','Park','Choi','Jung','Kang','Cho','Yoon','Jang','Lim','Han','Oh','Seo','Shin','Kwon','Hwang']},
+AU:{f:['Oliver','Noah','Jack','William','Leo','Lucas','Thomas','James','Charlotte','Mia','Isla','Olivia','Amelia','Ava','Grace','Sophia'],l:['Smith','Jones','Williams','Brown','Wilson','Taylor','Johnson','White','Martin','Anderson','Thompson','Nguyen','Walker','Harris','Lee','Ryan']},
+CA:{f:['Liam','Noah','Oliver','Lucas','Elijah','James','Emma','Olivia','Sophia','Ava','Mia','Isabella','Charlotte','Amelia','Harper','Evelyn'],l:['Smith','Brown','Tremblay','Martin','Roy','Wilson','Taylor','Gagnon','Johnson','Lee','Bouchard','White','Williams','Jones','Miller','Thompson']},
+IT:{f:['Leonardo','Francesco','Alessandro','Lorenzo','Mattia','Andrea','Gabriele','Riccardo','Sofia','Giulia','Aurora','Ginevra','Vittoria','Beatrice','Alice','Martina'],l:['Rossi','Russo','Ferrari','Greco','Marino','Moretti','Bruno','Gallardo','Conti','Villa','Mancini','Rizzo','Lombardi','Barbieri','Fontana','Santoro']},
+ES:{f:['Hugo','Lucas','Martín','Mateo','Leo','Alejandro','Manuel','Pablo','Lucía','Sofía','Martina','María','Julia','Valeria','Emma','Paula'],l:['García','Rodríguez','González','Fernández','López','Martínez','Sánchez','Pérez','Gómez','Martín','Jiménez','Ruiz','Hernández','Díaz','Moreno','Álvarez']},
+NL:{f:['Noah','Sem','Lucas','Daan','Finn','Milan','Luuk','Jesse','Emma','Sophie','Julia','Mila','Lieke','Eva','Anna','Fleur'],l:['De Jong','De Vries','Van den Berg','Bakker','Janssen','Visser','Smit','Meijer','De Boer','Mulder','De Groot','Bos','Vos','Peters','Hendriks','Van Leeuwen']},
+SG:{f:['Lucas','Ethan','Ryan','Jayden','Emma','Olivia','Sophia','Ava','Mia','Isabella','Daniel','Matthew','Grace','Chloe','Sarah','Natalie'],l:['Tan','Lim','Lee','Ng','Ong','Wong','Goh','Chan','Koh','Teo','Ang','Ho','Low','Chong','Seah','Sim']},
+HK:{f:['Jayden','Lucas','Marcus','Ethan','Ryan','Chloe','Sophie','Emily','Grace','Natalie','Daniel','Matthew','Oscar','Hugo','Aiden','Charlotte'],l:['Chan','Wong','Lee','Cheung','Lam','Ng','Ho','Chow','Leung','Yeung','Kwok','Tang','Cheng','Lau','Tsang','Fung']},
+TW:{f:['Zhihao','Junxiang','Jianhong','Zhiting','Yuting','Yuxuan','Ziyi','Yichen','Yuhan','Xinyi','Yijun','Peishan','Jiahao','Haoyu','Junyu','Zhiwei'],l:['Chen','Lin','Huang','Zhang','Li','Wang','Wu','Liu','Cai','Yang','Xu','Zheng','Xie','Guo','Hong','Qiu']},
+CN:{f:['Wei','Fang','Lei','Na','Min','Jing','Tao','Yang','Yan','Chao','Jie','Juan','Ting','Xue','Qiang','Ping'],l:['Wang','Li','Zhang','Liu','Chen','Yang','Huang','Zhao','Wu','Zhou','Xu','Sun','Hu','Zhu','Gao','Lin']}
+};
+const DIAL={US:'1',CA:'1',UK:'44',DE:'49',FR:'33',JP:'81',KR:'82',AU:'61',IT:'39',ES:'34',NL:'31',SG:'65',HK:'852',TW:'886',CN:'86'};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const dig=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join('');
+function phone(cc,city){
+  switch(cc){
+    case 'US': case 'CA': {const ac=city.ac?rnd(city.ac):'212'; return `+1 (${ac}) ${200+Math.floor(Math.random()*800)}-${dig(4).padStart(4,'0')}`}
+    case 'UK': return `+44 7${rnd(['4','5','7','8','9'])}${dig(2)} ${dig(6)}`;
+    case 'DE': return `+49 ${rnd(['151','152','157','160','162','170','171','172','175','176','177','179'])} ${dig(8)}`;
+    case 'FR': return `+33 ${rnd(['6','7'])} ${dig(2)} ${dig(2)} ${dig(2)} ${dig(2)}`;
+    case 'JP': return `+81 ${rnd(['70','80','90'])} ${dig(4)} ${dig(4)}`;
+    case 'KR': return `+82 10 ${dig(4)} ${dig(4)}`;
+    case 'AU': return `+61 4${dig(2)} ${dig(3)} ${dig(3)}`;
+    case 'IT': return `+39 ${rnd(['320','328','329','330','333','334','335','338','339','340','347','348','349'])} ${dig(7)}`;
+    case 'ES': return `+34 6${dig(2)} ${dig(2)} ${dig(2)} ${dig(2)}`;
+    case 'NL': return `+31 6 ${dig(4)} ${dig(4)}`;
+    case 'SG': return `+65 ${rnd(['8','9'])}${dig(3)} ${dig(4)}`;
+    case 'HK': return `+852 ${rnd(['5','6','9'])}${dig(3)} ${dig(4)}`;
+    case 'TW': return `+886 9${dig(2)} ${dig(3)} ${dig(3)}`;
+    case 'CN': return `+86 1${rnd(['3','5','7','8','9'])}${dig(1)} ${dig(4)} ${dig(4)}`;
+    default: return '+'+(DIAL[cc]||'')+' '+dig(8);
+  }
+}
+function person(cc){
+  const pool=NAMES[cc]||NAMES.US; const female=Math.random()<0.5;
+  const first=rnd(pool.f); const last=rnd(pool.l);
+  const name=(cc==='JP'||cc==='KR'||cc==='CN'||cc==='TW'||cc==='HK'||cc==='SG')?`${first} ${last}`:`${first} ${last}`;
+  return {name, gender: female?'Female':'Male'};
+}
+const cache={};
+async function fetchAddresses(cc,cityObj){
+  const key=cc+'_'+cityObj.n; if(cache[key]) return cache[key];
+  const [s,w,n,e]=cityObj.bbox;
+  const q=`[out:json][timeout:55];(node["addr:housenumber"]["addr:street"]({0},{1},{2},{3});way["addr:housenumber"]["addr:street"]({0},{1},{2},{3}););out tags center 400;`.replace('{0}',s).replace('{1}',w).replace('{2}',n).replace('{3}',e);
+  const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+  let lastErr=null;
+  for(const ep of endpoints){
+    try{
+      const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),65000);
+      const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctl.signal});
+      clearTimeout(t);
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      const els=(d.elements||[]).filter(el=>el.tags&&el.tags['addr:housenumber']&&el.tags['addr:street']);
+      if(els.length){cache[key]=els;return els}
+      lastErr=new Error('该城市暂未查到带门牌的地址数据');
+    }catch(ex){lastErr=ex}
+  }
+  throw lastErr||new Error('查询失败');
+}
+let current=null;
+async function generate(){
+  const cc=document.getElementById('countrySel').value;
+  const cityObj=CITIES[cc].cities[+document.getElementById('citySel').value];
+  const btn=document.getElementById('genBtn'), err=document.getElementById('genErr');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>正在从地图数据中查找真实地址…';
+  err.textContent='';
+  try{
+    const els=await fetchAddresses(cc,cityObj);
+    const withZip=els.filter(el=>el.tags['addr:postcode']);
+    const pool=withZip.length>=10?withZip:els;
+    const el=pool[Math.floor(Math.random()*pool.length)];
+    const t=el.tags;
+    const city=t['addr:city']||cityObj.city;
+    const region=t['addr:state']||t['addr:province']||cityObj.region||'';
+    const zip=t['addr:postcode']||'';
+    const line1=`${t['addr:housenumber']} ${t['addr:street']}`;
+    const addr=`${line1}, ${city}${region?', '+region:''}${zip?' '+zip:''}, ${cc}`;
+    const p=person(cc); const ph=phone(cc,cityObj);
+    const lat=el.lat||(el.center&&el.center.lat), lon=el.lon||(el.center&&el.center.lon);
+    current={name:p.name,gender:p.gender,phone:ph,address:addr};
+    document.getElementById('rName').textContent=p.name;
+    document.getElementById('rGender').textContent=p.gender;
+    document.getElementById('rPhone').textContent=ph;
+    document.getElementById('rAddr').textContent=addr;
+    document.getElementById('rSrc').innerHTML=
+      `<a target="_blank" href="https://www.openstreetmap.org/${el.type}/${el.id}">OSM 原始记录</a>`+
+      (lat?`<a target="_blank" href="https://www.google.com/maps?q=${lat},${lon}">Google 地图核对</a><a target="_blank" href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}">OSM 地图</a>`:'');
+    document.getElementById('result').style.display='block';
+  }catch(ex){
+    err.textContent='这次没查到：'+(ex.message||'网络错误')+'。请再点一次生成，或换一个城市。';
+  }
+  btn.disabled=false; btn.textContent='生成新地址 Get Another Address';
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',1600)}
+function copyText(s){navigator.clipboard.writeText(s).then(()=>toast('已复制 Copied'))}
+document.querySelectorAll('.row[data-copy]').forEach(r=>{r.onclick=()=>{if(!current)return;copyText(current[r.dataset.copy==='address'?'address':r.dataset.copy])}});
+document.getElementById('copyAllBtn').onclick=()=>{if(current)copyText(`${current.name}\n${current.gender}\n${current.phone}\n${current.address}`)};
+function getSaved(){try{return JSON.parse(localStorage.getItem('ag_saved')||'[]')}catch(e){return[]}}
+function setSaved(a){localStorage.setItem('ag_saved',JSON.stringify(a))}
+document.getElementById('saveBtn').onclick=()=>{
+  if(!current)return;
+  const note=prompt('请输入备注（可以留空）｜ Note')||'';
+  const a=getSaved(); a.unshift({note,...current}); setSaved(a); renderSaved(); toast('已保存 Saved');
+};
+function renderSaved(){
+  const a=getSaved(); const tb=document.getElementById('savedBody');
+  document.getElementById('savedEmpty').style.display=a.length?'none':'block';
+  document.getElementById('savedTable').style.display=a.length?'table':'none';
+  tb.innerHTML='';
+  a.forEach((en,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><button class="del">删除</button></td><td></td><td></td><td></td><td></td>`;
+    tr.children[1].textContent=en.note||''; tr.children[2].textContent=en.name; tr.children[3].textContent=en.phone; tr.children[4].textContent=en.address;
+    tr.querySelector('.del').onclick=()=>{const x=getSaved();x.splice(i,1);setSaved(x);renderSaved()};
+    tr.onclick=e=>{if(e.target.tagName!=='BUTTON')copyText(`${en.name}\n${en.gender}\n${en.phone}\n${en.address}`)};
+    tb.appendChild(tr);
+  });
+}
+const cSel=document.getElementById('countrySel'), tSel=document.getElementById('citySel');
+Object.keys(CITIES).forEach(cc=>{const o=document.createElement('option');o.value=cc;o.textContent=CITIES[cc].label;cSel.appendChild(o)});
+function fillCities(){tSel.innerHTML='';CITIES[cSel.value].cities.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.n;tSel.appendChild(o)})}
+cSel.onchange=()=>{fillCities();generate()};
+tSel.onchange=()=>generate();
+document.getElementById('genBtn').onclick=generate;
+fillCities();
+checkGate();
+</script>
+</body>
+</html>
