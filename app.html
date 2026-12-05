@@ -81,20 +81,66 @@ th,td{border-bottom:1px solid var(--border);padding:7px 5px;text-align:left;vert
 </div>
 
 <script>
-const HASHES = new Set(["4f9d37faa48aad8082fceeb22da8c8e53870340b7257e2787c769d95fef0d112", "63623ede566baf922db9725d6bcbda8a160b008576254864e2d834e78306efe9", "8640f54b4aa2e3afef073688350d8ed94907a76e482ba5f56971febc82db7c96", "4c5fc02026d4112cc9d4977bc212d5b9946b03f267cb561de596b9931d686dbc", "cfbc967ae42423e0d5b25273f463d35309c381236b8d2af2b1affbbbd7f8b2ab", "ce45e73446cd65951510171f7284f4279b8f2c135ab95a14ea523edc661f118a", "0085988ac6c9fcfde8aa4b6a20c8268b6a69793479cb23d2773edaf3479a68e1", "8404463461de2d56226064c9fabf1175970f11d296acacc4d844ed7d42d7bdcd", "70b9e1dc5a4523c42d6673602623f6ae1d64a1724bc9eeac226b1f8d746d76f3", "8d6cea33c2de1585d02a1f253bdb813b7d0697b471700ab40f608c82c13f9e1f", "71135d2ad8fac58ea3f3a6d77b209514ccdb08b458e74b7faaadbef42a196de4", "190e1789e8bfddf39f09f8c99452041ba686257bce671ddfb650534d198a4334", "51ac60ac4bbcd4e7e2dfd0a62853e8559968c156211ae26f4d103849a4fccb8e", "99085fe3f5f0d44916677d01fc8d75ffa5c93334f3f14f53656c4b1a3b8ecd49", "9ca45f140ebdf46a13471cb5879c760cd713b79c8830bf899b6a4f99a0d424bb", "77f3a81b3abc1873993d0927a805af8399bd5082eb058e40a4c0d9486a91d8ef", "ccfbec5ae3b429ac1900717de4b2ad82d3a75b8e6c78d546e561ee793c9e520e", "2a79e0a30ff595125cc48d28a89fbdc53af4da9292fe1ef4c40c0571059c2fde", "bbf5ccb48ae752bbbbb19cc06a7189dd22581dce019d58049b0d27966bba1cad", "184c35645f03b61db8fd154caa023a9507785dbbcc7dfc3bbeb3660e5d1d4f68", "835f78d79771233c9d01b5d4a2b6b3f03185803ece04bb01e9063f9bbf3d5e73", "8d92cc6f0cb42c905969c8e5c2b48c736f638353ebcc0af81b7b59450041b7b2", "c764ed7fb642b123e2ad22757983e6ec15c6470c7b0a18f4f5fbb5d1b1e05760", "df5b167f4f4459c010e9d51ff45586e85bc5489df079286f5bdd159f0be435a7", "b84a72cd2736256a87128bfea61295c907b7bee690530eda0b1c0d356971c4bd", "b62e6cf3b7182155593dcfa992955b96af10b1ebb443008b2015241fda4266ad", "35b3744d987faac4a66e2f567278a6c9ceefd2aeb1b8a019715bd053e4ccdce6", "c9d5b527834715e14f94cc728c44bd95ad616636ead008b5097fd3743c83e5d0", "c2224d793fc2c37827a822441645eeeff4ea48fb447e5c42b3cf33640dace149", "d1a149f04cd0b1f54b0aa6d2323c8294bbabb7780922df93d474daa22997b0db", "7aca28922e5d24076190cafe169d631d187fbc75e2ac0440aa320efc9f4efe93", "b65759297d336dc52a8639e9f74e5de8dc51c299ba12d0e15c3cc656eeda017f", "1319bfbfeda71620329dc03db15f35163c3a3cf0191fcc847acb0778975f1417", "2d5fba35dab78a5c9ea2bce23b83f967f7e0474aa5b151bee4a7a8bd476fa428", "07cabf6fc5f40d7fbb31ffb321b43c3fe7b8c1445ce280350e0d90a70542d373", "cd62378ba5798fb560c1ec2302b358a1c3158feac7dc1b2280dbed161c998623", "90f58056f97d500f23054faa79b6acbd733fc3edd463a987a1aca04ab4f53c34", "0efa34a54249530d097ef286f54e6565f177c252ab75fd255fdf18954de1bac4", "44a68977a36185d5cad56ae0f7a3aa2dd55b2ca7052fe0c2b584e656d9a0deb3", "d2a365d934e9dd3e2490a64143263c4c3bb4d77ddb8e6d3c82e6d11572a5e078", "c04e464361cc2c6acb65b822e64c0522ea0af73da0e23d83a7998aff468793ee", "c2f28591012bf1d819ef0b1301bfbf5c78e9da83565ecf81a8340412584d98ef", "5efccae615f6edbfa9dc5889bfbef6d9405b26d1e69ca8bdbecd1b91beb15668", "f8813999464f0469d2898e3572e3be730305fa676bed76c3d8fa8b601d03f7ac", "d95b7f851e8a46249d7e892f7c59591de011737bd9f844855ffebbac48e7c36c", "6c58118a1e5d3e2edca1dba3047dcab4daf3725a12859d1457e52909f518b823", "006ac368020ed593495848576568e4ac09cde1c99038f20b62a12777b22b24c8", "375462c1cbaf78f1217df90d7de562c8cc293a2682a277d8b61997a80356a6f3", "820ca8eb93bacf7b48bb28ed6d81051e95929b7ff36b23e081a301af4f6d8c4a", "e6d18c2e7eb5eed2c0437030e824688696c6e322a2c352d103ba04c57f7d6f68", "9dcedf3860566564187521dd2daf12b89e4b56070a73cdce75edcaa34c740fed", "e11ad3f2e880f0eea15b4098c8598e0e97610f2fbb553ad12d475500c93cf489", "fb3f5282dad27451f1788cb15847dc3abe97b05d1a23b70ca412a5381672f6a2", "636c4b0a2a8e3497e27112e36e499828310d383890ded9a60b323fed0fae0060", "566f798915ba228a716bf3a9995505e0d48fabd4ada4ba763aa88308859f053e", "fa39983f482320ab52ff2ce123f9dfdf3f09ccfd91ae9b668d650023b02ffc8b", "f6cc7652df9bcd23479dd6a61b0727bd1a836bc22bfc73e6ae6f8104e74ee0de", "47a15d0d3762511e1efc73fb2b31180e57d4734579ec846543d852e164b714ef", "fac58ae2a282c9d56c9924342a1732e82f3b871894c1cf5c3ed708a7dbef592c", "1d9a44ab1adbc44877240e85aae081b7598bfd918225835a5e7097cddb1a265b", "c0439467590321141437c6d093bd61b34ae8bc6739eaa624404f51c27ecf71dd", "5a8ea7a8863a28bd654638fd5833e7a92874156600ac5d5925b1120a4a9b99a8", "b067380bf1fc9a5aa11ed3b85162909685ed4a0636aee76024d8435eb410fa9e", "a6fb10f9f01be522d0ba611afd2abf80cb2df703500019852c5130bf7e40d8de", "872df709b9bf79253c63fe5c77a5995b86a1752a6b7cc31c9f11cf8c191e6825", "495ac2d79d691b2915e8f561b3da8316e579635be792c2bdefdcf5a55f57d12b", "9d1482d6761953c334d3dbebe13de03d3838bb6bf00d14284846abc16cb30679", "f970f870f15acdabe9d21a06275243bbf8e85d3fa86d14822b2f9c2e1db1a769", "7318bfa85ad3a5b136a93e55db017e18f504618499df87635ef194ba87295efe", "f1e6a8839f86b56fe3f18ffffbe517936f5972002bb2f607fd4bfed54c08bf27", "5c0ace8ac863436a83243a44046c69843f3ab528a81b959e52f6d7e4370ff5e4", "fe46fae127ce6bea57436c139fd72291116c9bf6caa0d3abd0a9f95613d0d312", "07468a2792dd898e271ae9c5a81c1e5e63a56165ad7adcf1bb7eddc5c2008609", "feeef0b49697da519d7ef06780d3c833571a24c04957a94436ccc820038c435b", "db8d3444b96ed4c6283b438d49ec6c65ae01d84e91d2ab061aaa5cfbe88f6387", "fb9f7bb682a376e45b107cae0cc29aefc6035bb7e78165e84b9e7fa1c9d9d544", "f721a6e40181807947c507ebb8aab635f75ae4747b7c005d489c1fce0e55d41f", "caa18464ec76ff3190b486d1e7ea45854f8b4d7b153ae69d95978af19416a06c", "b28d258e8856b659d79927587474d3bb5a5102d9b325e3b699b5076b3e0bab5a", "953b9ede908faa43e842f9d75b991ee4d77ab4bee1a3ff8722e994db2f562acb", "759d4c9c9f1e40e08a8136eea94502e9c79befe1c1f25cb577ef8816309e8b13", "685f2113122d45e5680cf7b88bfead9074b29253d29e0e2d98a5d1499e20278d", "86768bcf04c0dc4c1bfd07a64e9cca3c2115c64b5360fa0bbdb4e165c8e49ecb", "92e5199b003ff0512a61b60a660256d0f9ae281bcb4010c06b13a19145153089", "09aff57c25e5777267ba087b1fd11d521e27f6d176e6591dc2fc0f748ff7e9be", "51fb1185760b2a5ab27f27d84f9aed74a64cc15761a321bb9f11ccc1db320753", "4847c4a6f8b3044647a12cd886625e4e50b2dffe105d1220c998cfe4cccac066", "f30f45ec4fcff79d8406cad73c8d1685179e04bea7413f31b1d303c082e6fe8e", "c9930e0b392752233d1784f5435ab5afe6c7b6c85096210c48dd0c2e5c218505", "3b056883da0d01131a75e8164825bb8223649c95ae469c6f537b216edc8fbdd3", "e6180d5add91bbf433897df0f5fae9150e886f3d2b16685821a61f3c5802016a", "9f4a4674629218c0eb6c0ef87db2865de60b1c591df96cc534c0ab52c8cc0c78", "dce83c9548e7396ae0ae1f989ac46ec488b23e10b92d2f6fc07827e955520ef7", "6896e22169976e167950f15e5bdf3fa9eb17dd8ced0a8c6cdf9b2bfa804d1c3f", "f1c2ef6225c0a65aca24c8526ed233d72fb35e0ffb54e2c067b1cf9a812b6eb9", "7b3e9c326e1b914bead083ea9f3b5d999948a7cd4ea73e5bde9bda04136d4b50", "213c0f9751dc8ae2ba0a6214989ee31ddc4f4f0e7a63172bdade98d5960cd351", "ba901bb71c6fbf953b0879f1c8c9f7332eab51f3ff5fc7d145447e7cc3085b01", "ba721f10dcbb4c848f9dbbf4738d21ecca0ed84cf6ca46e7ac54d5d5e3afa6ef", "38877ba1d55f925b4c18cc136aee21004a816340e2aca9a85cd90a25df559c00"]);
-async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const LICENSE_API='https://lo7go.dpdns.org/license/activate';
+const LICENSE_PRODUCT='address';
+function getDeviceId(){
+  let id=localStorage.getItem('lo7_device_id');
+  if(!id){
+    const rnd=()=>Math.random().toString(36).slice(2,10);
+    id='d-'+Date.now().toString(36)+'-'+rnd()+'-'+rnd();
+    localStorage.setItem('lo7_device_id',id);
+  }
+  return id;
+}
+function deviceFp(){
+  return [navigator.userAgent,screen.width+'x'+screen.height,Intl.DateTimeFormat().resolvedOptions().timeZone||'',navigator.language||''].join('|').slice(0,120);
+}
+const LICENSE_ERR={
+  invalid:'授权码不正确，请核对后重试',
+  other_device:'该授权码已在另一台设备激活，一码一机。如需换设备，请联系卖家 a7758658a@gmail.com 解绑',
+  revoked:'该授权码已停用，请联系卖家 a7758658a@gmail.com',
+  rate_limited:'尝试次数过多，请过几分钟再试'
+};
+async function licenseActivate(code){
+  const r=await fetch(LICENSE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:LICENSE_PRODUCT,code:code,device_id:getDeviceId(),fp:deviceFp()})});
+  return await r.json();
+}
 async function checkGate(){
-  const h=localStorage.getItem('ag_activated');
-  if(h && HASHES.has(h)){showApp();return}
-  document.getElementById('gate').style.display='block';
+  localStorage.removeItem('ag_activated');
+  const code=localStorage.getItem('ag_code_plain');
+  if(!code){document.getElementById('gate').style.display='block';return}
+  try{
+    const res=await licenseActivate(code);
+    if(res&&res.ok){showApp();return}
+    const reason=res&&res.reason;
+    document.getElementById('gate').style.display='block';
+    if(reason==='invalid'||reason==='other_device'||reason==='revoked'){
+      localStorage.removeItem('ag_code_plain');
+      document.getElementById('gateErr').textContent=LICENSE_ERR[reason];
+    }else{
+      document.getElementById('gateErr').textContent=(reason&&LICENSE_ERR[reason])||'授权校验未通过，请重试';
+    }
+  }catch(e){
+    showApp();
+  }
 }
 async function activate(){
-  const v=document.getElementById('codeInput').value.trim().toUpperCase();
+  const input=document.getElementById('codeInput');
+  const btn=document.getElementById('activateBtn');
   const err=document.getElementById('gateErr');
+  const v=input.value.trim().toUpperCase();
   if(!v){err.textContent='请输入授权码';return}
-  const h=await sha256hex(v);
-  if(HASHES.has(h)){localStorage.setItem('ag_activated',h);showApp()}
-  else{err.textContent='授权码不正确，请核对后重试'}
+  btn.disabled=true;input.disabled=true;err.textContent='';
+  try{
+    const res=await licenseActivate(v);
+    if(res&&res.ok){localStorage.setItem('ag_code_plain',v);showApp();return}
+    const reason=res&&res.reason;
+    err.textContent=(reason&&LICENSE_ERR[reason])||'授权码不正确，请核对后重试';
+  }catch(e){
+    err.textContent='无法连接授权服务器，请检查网络后重试';
+  }finally{
+    btn.disabled=false;input.disabled=false;
+  }
 }
 function showApp(){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';renderSaved()}
 document.getElementById('activateBtn').onclick=activate;
