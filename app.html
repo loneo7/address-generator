@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真实地址生成器 - 美国地址生成器 日本地址生成器 英国德国海外真实地址 随机地址生成器</title>
+<meta name="description" content="真实地址生成器：从公开地图数据中提取真实存在的街道门牌地址，覆盖美国、日本、英国、德国、法国等15个国家，配套生成本地姓名与电话，支持保存备注、地图核对。">
+<style>
+:root{--bg:#f2f4f7;--surface:#fff;--text:#17202a;--dim:#6b7684;--border:#dde3ea;--accent:#1677ff;--accent2:#0e5fd6;--danger:#e5484d;--ok:#18a058}
+*{box-sizing:border-box} body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:26px;margin:10px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--dim);font-size:14px;margin-bottom:14px}
+.card{background:var(--surface);border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(20,40,60,.08);margin-top:12px}
+label{font-size:13px;color:var(--dim);display:block;margin:8px 0 4px}
+select,input[type=text]{width:100%;padding:11px;border:2px solid var(--border);border-radius:10px;font-size:16px;background:#fff;color:var(--text)}
+button{cursor:pointer;border:none;border-radius:10px;font-size:16px;font-weight:700;padding:12px 16px}
+.btn{background:var(--accent);color:#fff;width:100%;margin-top:12px}
+.btn:hover{background:var(--accent2)} .btn:disabled{opacity:.55}
+.btn2{background:#eef3fa;color:var(--text);border:2px solid var(--border)}
+.row{padding:10px 6px;border-bottom:1px dashed var(--border);cursor:pointer}
+.row:last-child{border-bottom:none}
+.row .k{font-size:12px;color:var(--dim)} .row .v{font-size:17px;font-weight:600;word-break:break-all}
+.row:active{background:#f0f6ff}
+.hint{font-size:13px;color:var(--dim);line-height:1.7}
+.err{color:var(--danger);font-size:14px;margin-top:8px;min-height:20px}
+.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--border);padding:7px 5px;text-align:left;vertical-align:top;word-break:break-all}
+.del{background:var(--danger);color:#fff;padding:5px 9px;font-size:12px;border-radius:7px}
+.links a{color:var(--accent);font-size:13px;margin-right:12px}
+#gate{max-width:440px;margin:60px auto 0}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:#17202a;color:#fff;padding:9px 18px;border-radius:99px;font-size:14px;display:none;z-index:9}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">已复制</div>
+
+<div id="gate" class="wrap" style="display:none">
+  <h1>真实地址生成器</h1>
+  <div class="sub">海外真实地址 · 美国 / 日本 / 英国 / 德国 等 15 国</div>
+  <div class="card">
+    <label>请输入授权码激活（格式 AG-XXXX-XXXX-XXXX）</label>
+    <input type="text" id="codeInput" placeholder="AG-____-____-____" autocomplete="off">
+    <button class="btn" id="activateBtn">激活</button>
+    <div class="err" id="gateErr"></div>
+    <p class="hint">授权码随购买发货，一码激活一台设备浏览器，激活后本机免重复输入。没有授权码请联系卖家购买：</p>
+<style>
+.lo7c{margin:14px 0;padding:14px 16px;border:1px solid rgba(14,165,233,.55);border-radius:12px;background:rgba(14,165,233,.08);text-align:left}
+.lo7c-xrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.lo7c-label{font-weight:700;font-size:15px}
+.lo7c-x{font-size:22px;font-weight:800;color:#0ea5e9;background:none;border:none;cursor:pointer;padding:2px 4px;font-family:inherit}
+.lo7c-x:hover{text-decoration:underline}
+.lo7c-open{font-size:13px;color:#0ea5e9;text-decoration:none;border:1px solid rgba(14,165,233,.55);padding:3px 10px;border-radius:99px}
+.lo7c-hint{font-size:12px;opacity:.65}
+.lo7c-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1.4;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.lo7c-chip svg{width:12px;height:12px;flex:none}
+.lo7c-chip-x{color:#0ea5e9;border:1px solid rgba(14,165,233,.55);background:rgba(14,165,233,.10);font-weight:600}
+.lo7c-chip-m{opacity:.85;border:1px solid rgba(140,160,180,.5)}
+.lo7c-mrow{margin-top:9px;font-size:14px}
+.lo7c-mail{font-size:15px;color:inherit;background:none;border:none;cursor:pointer;padding:0;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+.lo7c-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:#17202a;color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999}
+.lo7c-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<div class="lo7c">
+  <div class="lo7c-xrow">
+    <span class="lo7c-label">联系卖家</span>
+    <button type="button" class="lo7c-x" data-lo7c="@tvbwein" title="点击复制 X 账号">@tvbwein</button><span class="lo7c-chip lo7c-chip-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>点击复制</span>
+    <a class="lo7c-open" href="https://x.com/tvbwein" target="_blank" rel="noopener">打开 X 主页 ↗</a>
+    <span class="lo7c-hint">去 X 搜这个名字就能找到我（回复最快）</span>
+  </div>
+  <div class="lo7c-mrow">邮箱：<button type="button" class="lo7c-mail" data-lo7c="a7758658a@gmail.com" title="点击复制邮箱">a7758658a@gmail.com</button> <span class="lo7c-chip lo7c-chip-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>点击复制</span></div>
+</div>
+  </div>
+</div>
+
+<div id="app" class="wrap" style="display:none">
+  <h1>Real Address Generator</h1>
+  <div class="sub">真实地址生成器 · 地址源自公开地图数据（OpenStreetMap）真实建筑门牌</div>
+  <div class="card">
+    <label>国家 Country</label>
+    <select id="countrySel"></select>
+    <label>城市 City</label>
+    <select id="citySel"></select>
+    <button class="btn" id="genBtn">生成新地址 Get Another Address</button>
+    <div class="err" id="genErr"></div>
+    <div id="result" style="display:none">
+      <div class="row" data-copy="name"><div class="k">姓名 Name（点击复制）</div><div class="v" id="rName"></div></div>
+      <div class="row" data-copy="gender"><div class="k">性别 Gender</div><div class="v" id="rGender"></div></div>
+      <div class="row" data-copy="phone"><div class="k">电话 Phone</div><div class="v" id="rPhone"></div></div>
+      <div class="row" data-copy="address"><div class="k">地址 Address</div><div class="v" id="rAddr"></div></div>
+      <div class="row" style="cursor:default"><div class="k">来源 Source</div><div class="v links" id="rSrc" style="font-size:13px;font-weight:400"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn2" style="flex:1" id="copyAllBtn">复制全部</button>
+        <button class="btn2" style="flex:1" id="saveBtn">保存地址 Save</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin:2px 0 8px">已保存 Saved</h3>
+    <div id="savedEmpty" class="hint">还没有保存的地址。</div>
+    <table id="savedTable" style="display:none"><thead><tr><th>操作</th><th>备注</th><th>姓名</th><th>电话</th><th>地址</th></tr></thead><tbody id="savedBody"></tbody></table>
+  </div>
+  <p class="hint" style="margin-top:14px">说明：街道地址来自 OpenStreetMap 公开数据中的真实建筑门牌，可点来源链接核对；姓名与电话为随机生成的合成信息，与该地址没有真实住户关系，电话收不到验证码，本工具仅供软件测试、表单填写练习等合规用途，不可用于实名认证或欺诈。地图数据 © OpenStreetMap contributors（ODbL）。生成器逻辑参考开源项目 Real Address Generator（MIT）。</p>
+</div>
+
+<script>
+const LICENSE_API='https://lo7go.dpdns.org/license/activate';
+const LICENSE_PRODUCT='address';
+function getDeviceId(){
+  let id=localStorage.getItem('lo7_device_id');
+  if(!id){
+    const rnd=()=>Math.random().toString(36).slice(2,10);
+    id='d-'+Date.now().toString(36)+'-'+rnd()+'-'+rnd();
+    localStorage.setItem('lo7_device_id',id);
+  }
+  return id;
+}
+function deviceFp(){
+  return [navigator.userAgent,screen.width+'x'+screen.height,Intl.DateTimeFormat().resolvedOptions().timeZone||'',navigator.language||''].join('|').slice(0,120);
+}
+const LICENSE_ERR={
+  invalid:'授权码不正确，请核对后重试',
+  other_device:'该授权码已在另一台设备激活，一码一机。如需换设备，请联系卖家解绑（X：@tvbwein / 邮箱 a7758658a@gmail.com）',
+  revoked:'该授权码已停用，请联系卖家（X：@tvbwein / 邮箱 a7758658a@gmail.com）',
+  rate_limited:'尝试次数过多，请过几分钟再试'
+};
+async function licenseActivate(code){
+  const r=await fetch(LICENSE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:LICENSE_PRODUCT,code:code,device_id:getDeviceId(),fp:deviceFp()})});
+  return await r.json();
+}
+async function checkGate(){
+  localStorage.removeItem('ag_activated');
+  const code=localStorage.getItem('ag_code_plain');
+  if(!code){document.getElementById('gate').style.display='block';return}
+  try{
+    const res=await licenseActivate(code);
+    if(res&&res.ok){showApp();return}
+    const reason=res&&res.reason;
+    document.getElementById('gate').style.display='block';
+    if(reason==='invalid'||reason==='other_device'||reason==='revoked'){
+      localStorage.removeItem('ag_code_plain');
+      document.getElementById('gateErr').textContent=LICENSE_ERR[reason];
+    }else{
+      document.getElementById('gateErr').textContent=(reason&&LICENSE_ERR[reason])||'授权校验未通过，请重试';
+    }
+  }catch(e){
+    showApp();
+  }
+}
+async function activate(){
+  const input=document.getElementById('codeInput');
+  const btn=document.getElementById('activateBtn');
+  const err=document.getElementById('gateErr');
+  const v=input.value.trim().toUpperCase();
+  if(!v){err.textContent='请输入授权码';return}
+  btn.disabled=true;input.disabled=true;err.textContent='';
+  try{
+    const res=await licenseActivate(v);
+    if(res&&res.ok){localStorage.setItem('ag_code_plain',v);showApp();return}
+    const reason=res&&res.reason;
+    err.textContent=(reason&&LICENSE_ERR[reason])||'授权码不正确，请核对后重试';
+  }catch(e){
+    err.textContent='无法连接授权服务器，请检查网络后重试';
+  }finally{
+    btn.disabled=false;input.disabled=false;
+  }
+}
+function showApp(){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';renderSaved()}
+document.getElementById('activateBtn').onclick=activate;
+document.getElementById('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')activate()});
+
+const CITIES={
+US:{label:'United States 美国',cities:[
+ {n:'New York 纽约',bbox:[40.70,-74.02,40.78,-73.95],city:'New York',region:'NY',ac:['212','718','917','646','347']},
+ {n:'Los Angeles 洛杉矶',bbox:[34.00,-118.30,34.08,-118.20],city:'Los Angeles',region:'CA',ac:['213','310','323','424','818']},
+ {n:'San Francisco 旧金山',bbox:[37.74,-122.45,37.80,-122.38],city:'San Francisco',region:'CA',ac:['415','628']},
+ {n:'Chicago 芝加哥',bbox:[41.85,-87.68,41.92,-87.60],city:'Chicago',region:'IL',ac:['312','773','872']},
+ {n:'Seattle 西雅图',bbox:[47.58,-122.36,47.64,-122.30],city:'Seattle',region:'WA',ac:['206','425']}]},
+UK:{label:'United Kingdom 英国',cities:[
+ {n:'London 伦敦',bbox:[51.49,-0.14,51.53,-0.10],city:'London',region:'England'},
+ {n:'Manchester 曼彻斯特',bbox:[53.46,-2.26,53.50,-2.22],city:'Manchester',region:'England'}]},
+DE:{label:'Germany 德国',cities:[
+ {n:'Berlin 柏林',bbox:[52.50,13.35,52.55,13.45],city:'Berlin',region:'Berlin'},
+ {n:'Munich 慕尼黑',bbox:[48.12,11.55,48.16,11.60],city:'Munich',region:'Bavaria'}]},
+FR:{label:'France 法国',cities:[
+ {n:'Paris 巴黎',bbox:[48.84,2.32,48.88,2.38],city:'Paris',region:'Île-de-France'},
+ {n:'Lyon 里昂',bbox:[45.74,4.82,45.78,4.86],city:'Lyon',region:'Auvergne-Rhône-Alpes'}]},
+JP:{label:'Japan 日本',cities:[
+ {n:'Tokyo 东京',bbox:[35.66,139.68,35.72,139.78],city:'Tokyo',region:'Tokyo'},
+ {n:'Osaka 大阪',bbox:[34.67,135.48,34.71,135.53],city:'Osaka',region:'Osaka'}]},
+KR:{label:'South Korea 韩国',cities:[
+ {n:'Seoul 首尔',bbox:[37.54,126.95,37.58,127.02],city:'Seoul',region:'Seoul'},
+ {n:'Busan 釜山',bbox:[35.16,129.05,35.20,129.10],city:'Busan',region:'Busan'}]},
+AU:{label:'Australia 澳大利亚',cities:[
+ {n:'Sydney 悉尼',bbox:[-33.89,151.19,-33.85,151.23],city:'Sydney',region:'NSW'},
+ {n:'Melbourne 墨尔本',bbox:[-37.83,144.95,-37.79,144.99],city:'Melbourne',region:'VIC'}]},
+CA:{label:'Canada 加拿大',cities:[
+ {n:'Toronto 多伦多',bbox:[43.63,-79.42,43.68,-79.36],city:'Toronto',region:'ON',ac:['416','647','437']},
+ {n:'Vancouver 温哥华',bbox:[49.24,-123.14,49.29,-123.08],city:'Vancouver',region:'BC',ac:['604','778','236']}]},
+IT:{label:'Italy 意大利',cities:[
+ {n:'Rome 罗马',bbox:[41.88,12.47,41.92,12.51],city:'Rome',region:'Lazio'},
+ {n:'Milan 米兰',bbox:[45.45,9.17,45.49,9.21],city:'Milan',region:'Lombardy'}]},
+ES:{label:'Spain 西班牙',cities:[
+ {n:'Madrid 马德里',bbox:[40.40,-3.72,40.44,-3.68],city:'Madrid',region:'Madrid'},
+ {n:'Barcelona 巴塞罗那',bbox:[41.37,2.16,41.41,2.20],city:'Barcelona',region:'Catalonia'}]},
+NL:{label:'Netherlands 荷兰',cities:[
+ {n:'Amsterdam 阿姆斯特丹',bbox:[52.35,4.87,52.39,4.92],city:'Amsterdam',region:'North Holland'},
+ {n:'Rotterdam 鹿特丹',bbox:[51.90,4.46,51.94,4.50],city:'Rotterdam',region:'South Holland'}]},
+SG:{label:'Singapore 新加坡',cities:[
+ {n:'Singapore 新加坡',bbox:[1.28,103.83,1.32,103.87],city:'Singapore',region:'Singapore'}]},
+HK:{label:'Hong Kong 中国香港',cities:[
+ {n:'Hong Kong 香港',bbox:[22.27,114.15,22.31,114.19],city:'Hong Kong',region:'Hong Kong'}]},
+TW:{label:'Taiwan 中国台湾',cities:[
+ {n:'Taipei 台北',bbox:[25.02,121.53,25.06,121.57],city:'Taipei',region:'Taipei'}]},
+CN:{label:'China 中国',cities:[
+ {n:'Beijing 北京',bbox:[39.89,116.38,39.93,116.43],city:'Beijing',region:'Beijing'},
+ {n:'Shanghai 上海',bbox:[31.21,121.46,31.25,121.50],city:'Shanghai',region:'Shanghai'}]}
+};
+const NAMES={
+US:{f:['James','Mary','John','Patricia','Robert','Jennifer','Michael','Linda','William','Elizabeth','David','Barbara','Richard','Susan','Joseph','Jessica'],l:['Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Rodriguez','Martinez','Hernandez','Lopez','Gonzalez','Wilson','Anderson','Thomas']},
+UK:{f:['Oliver','George','Harry','Jack','Jacob','Charlie','Thomas','Oscar','James','William','Olivia','Amelia','Isla','Ava','Grace','Sophia'],l:['Smith','Jones','Taylor','Brown','Williams','Wilson','Johnson','Davies','Robinson','Wright','Thompson','Evans','Walker','White','Roberts','Green']},
+DE:{f:['Lukas','Jonas','Finn','Paul','Leon','Felix','Maximilian','Elias','Hanna','Mia','Emma','Sophia','Lea','Marie','Lena','Anna'],l:['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Hoffmann','Schulz','Koch','Richter','Klein','Wolf','Neumann','Schwarz']},
+FR:{f:['Gabriel','Louis','Raphaël','Jules','Adam','Lucas','Léo','Hugo','Emma','Jade','Louise','Chloé','Ambre','Mia','Rose','Anna'],l:['Martin','Bernard','Dubois','Thomas','Robert','Richard','Petit','Durand','Leroy','Moreau','Simon','Laurent','Lefèvre','Michel','Garcia','David']},
+JP:{f:['Ren','Haruto','Sota','Yuto','Himari','Hina','Yui','Aoi','Ichika','Akari','Mei','Rin','Tsumugi','Mio','Yuna','Sakura'],l:['Sato','Suzuki','Takahashi','Tanaka','Watanabe','Ito','Yamamoto','Nakamura','Kobayashi','Kato','Yoshida','Yamada','Sasaki','Yamaguchi','Matsumoto','Inoue']},
+KR:{f:['Minjun','Seojun','Doyun','Jiho','Junu','Seoyeon','Seoyun','Jia','Jiwoo','Haeun','Jiyu','Suhyeon','Jihoo','Yeonwoo','Sua','Yuna'],l:['Kim','Lee','Park','Choi','Jung','Kang','Cho','Yoon','Jang','Lim','Han','Oh','Seo','Shin','Kwon','Hwang']},
+AU:{f:['Oliver','Noah','Jack','William','Leo','Lucas','Thomas','James','Charlotte','Mia','Isla','Olivia','Amelia','Ava','Grace','Sophia'],l:['Smith','Jones','Williams','Brown','Wilson','Taylor','Johnson','White','Martin','Anderson','Thompson','Nguyen','Walker','Harris','Lee','Ryan']},
+CA:{f:['Liam','Noah','Oliver','Lucas','Elijah','James','Emma','Olivia','Sophia','Ava','Mia','Isabella','Charlotte','Amelia','Harper','Evelyn'],l:['Smith','Brown','Tremblay','Martin','Roy','Wilson','Taylor','Gagnon','Johnson','Lee','Bouchard','White','Williams','Jones','Miller','Thompson']},
+IT:{f:['Leonardo','Francesco','Alessandro','Lorenzo','Mattia','Andrea','Gabriele','Riccardo','Sofia','Giulia','Aurora','Ginevra','Vittoria','Beatrice','Alice','Martina'],l:['Rossi','Russo','Ferrari','Greco','Marino','Moretti','Bruno','Gallardo','Conti','Villa','Mancini','Rizzo','Lombardi','Barbieri','Fontana','Santoro']},
+ES:{f:['Hugo','Lucas','Martín','Mateo','Leo','Alejandro','Manuel','Pablo','Lucía','Sofía','Martina','María','Julia','Valeria','Emma','Paula'],l:['García','Rodríguez','González','Fernández','López','Martínez','Sánchez','Pérez','Gómez','Martín','Jiménez','Ruiz','Hernández','Díaz','Moreno','Álvarez']},
+NL:{f:['Noah','Sem','Lucas','Daan','Finn','Milan','Luuk','Jesse','Emma','Sophie','Julia','Mila','Lieke','Eva','Anna','Fleur'],l:['De Jong','De Vries','Van den Berg','Bakker','Janssen','Visser','Smit','Meijer','De Boer','Mulder','De Groot','Bos','Vos','Peters','Hendriks','Van Leeuwen']},
+SG:{f:['Lucas','Ethan','Ryan','Jayden','Emma','Olivia','Sophia','Ava','Mia','Isabella','Daniel','Matthew','Grace','Chloe','Sarah','Natalie'],l:['Tan','Lim','Lee','Ng','Ong','Wong','Goh','Chan','Koh','Teo','Ang','Ho','Low','Chong','Seah','Sim']},
+HK:{f:['Jayden','Lucas','Marcus','Ethan','Ryan','Chloe','Sophie','Emily','Grace','Natalie','Daniel','Matthew','Oscar','Hugo','Aiden','Charlotte'],l:['Chan','Wong','Lee','Cheung','Lam','Ng','Ho','Chow','Leung','Yeung','Kwok','Tang','Cheng','Lau','Tsang','Fung']},
+TW:{f:['Zhihao','Junxiang','Jianhong','Zhiting','Yuting','Yuxuan','Ziyi','Yichen','Yuhan','Xinyi','Yijun','Peishan','Jiahao','Haoyu','Junyu','Zhiwei'],l:['Chen','Lin','Huang','Zhang','Li','Wang','Wu','Liu','Cai','Yang','Xu','Zheng','Xie','Guo','Hong','Qiu']},
+CN:{f:['Wei','Fang','Lei','Na','Min','Jing','Tao','Yang','Yan','Chao','Jie','Juan','Ting','Xue','Qiang','Ping'],l:['Wang','Li','Zhang','Liu','Chen','Yang','Huang','Zhao','Wu','Zhou','Xu','Sun','Hu','Zhu','Gao','Lin']}
+};
+const DIAL={US:'1',CA:'1',UK:'44',DE:'49',FR:'33',JP:'81',KR:'82',AU:'61',IT:'39',ES:'34',NL:'31',SG:'65',HK:'852',TW:'886',CN:'86'};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const dig=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join('');
+function phone(cc,city){
+  switch(cc){
+    case 'US': case 'CA': {const ac=city.ac?rnd(city.ac):'212'; return `+1 (${ac}) ${200+Math.floor(Math.random()*800)}-${dig(4).padStart(4,'0')}`}
+    case 'UK': return `+44 7${rnd(['4','5','7','8','9'])}${dig(2)} ${dig(6)}`;
+    case 'DE': return `+49 ${rnd(['151','152','157','160','162','170','171','172','175','176','177','179'])} ${dig(8)}`;
+    case 'FR': return `+33 ${rnd(['6','7'])} ${dig(2)} ${dig(2)} ${dig(2)} ${dig(2)}`;
+    case 'JP': return `+81 ${rnd(['70','80','90'])} ${dig(4)} ${dig(4)}`;
+    case 'KR': return `+82 10 ${dig(4)} ${dig(4)}`;
+    case 'AU': return `+61 4${dig(2)} ${dig(3)} ${dig(3)}`;
+    case 'IT': return `+39 ${rnd(['320','328','329','330','333','334','335','338','339','340','347','348','349'])} ${dig(7)}`;
+    case 'ES': return `+34 6${dig(2)} ${dig(2)} ${dig(2)} ${dig(2)}`;
+    case 'NL': return `+31 6 ${dig(4)} ${dig(4)}`;
+    case 'SG': return `+65 ${rnd(['8','9'])}${dig(3)} ${dig(4)}`;
+    case 'HK': return `+852 ${rnd(['5','6','9'])}${dig(3)} ${dig(4)}`;
+    case 'TW': return `+886 9${dig(2)} ${dig(3)} ${dig(3)}`;
+    case 'CN': return `+86 1${rnd(['3','5','7','8','9'])}${dig(1)} ${dig(4)} ${dig(4)}`;
+    default: return '+'+(DIAL[cc]||'')+' '+dig(8);
+  }
+}
+function person(cc){
+  const pool=NAMES[cc]||NAMES.US; const female=Math.random()<0.5;
+  const first=rnd(pool.f); const last=rnd(pool.l);
+  const name=(cc==='JP'||cc==='KR'||cc==='CN'||cc==='TW'||cc==='HK'||cc==='SG')?`${first} ${last}`:`${first} ${last}`;
+  return {name, gender: female?'Female':'Male'};
+}
+const cache={};
+async function fetchAddresses(cc,cityObj){
+  const key=cc+'_'+cityObj.n; if(cache[key]) return cache[key];
+  const [s,w,n,e]=cityObj.bbox;
+  const q=`[out:json][timeout:55];(node["addr:housenumber"]["addr:street"]({0},{1},{2},{3});way["addr:housenumber"]["addr:street"]({0},{1},{2},{3}););out tags center 400;`.replace('{0}',s).replace('{1}',w).replace('{2}',n).replace('{3}',e);
+  const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+  let lastErr=null;
+  for(const ep of endpoints){
+    try{
+      const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),65000);
+      const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ctl.signal});
+      clearTimeout(t);
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      const els=(d.elements||[]).filter(el=>el.tags&&el.tags['addr:housenumber']&&el.tags['addr:street']);
+      if(els.length){cache[key]=els;return els}
+      lastErr=new Error('该城市暂未查到带门牌的地址数据');
+    }catch(ex){lastErr=ex}
+  }
+  throw lastErr||new Error('查询失败');
+}
+let current=null;
+async function generate(){
+  const cc=document.getElementById('countrySel').value;
+  const cityObj=CITIES[cc].cities[+document.getElementById('citySel').value];
+  const btn=document.getElementById('genBtn'), err=document.getElementById('genErr');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>正在从地图数据中查找真实地址…';
+  err.textContent='';
+  try{
+    const els=await fetchAddresses(cc,cityObj);
+    const withZip=els.filter(el=>el.tags['addr:postcode']);
+    const pool=withZip.length>=10?withZip:els;
+    const el=pool[Math.floor(Math.random()*pool.length)];
+    const t=el.tags;
+    const city=t['addr:city']||cityObj.city;
+    const region=t['addr:state']||t['addr:province']||cityObj.region||'';
+    const zip=t['addr:postcode']||'';
+    const line1=`${t['addr:housenumber']} ${t['addr:street']}`;
+    const addr=`${line1}, ${city}${region?', '+region:''}${zip?' '+zip:''}, ${cc}`;
+    const p=person(cc); const ph=phone(cc,cityObj);
+    const lat=el.lat||(el.center&&el.center.lat), lon=el.lon||(el.center&&el.center.lon);
+    current={name:p.name,gender:p.gender,phone:ph,address:addr};
+    document.getElementById('rName').textContent=p.name;
+    document.getElementById('rGender').textContent=p.gender;
+    document.getElementById('rPhone').textContent=ph;
+    document.getElementById('rAddr').textContent=addr;
+    document.getElementById('rSrc').innerHTML=
+      `<a target="_blank" href="https://www.openstreetmap.org/${el.type}/${el.id}">OSM 原始记录</a>`+
+      (lat?`<a target="_blank" href="https://www.google.com/maps?q=${lat},${lon}">Google 地图核对</a><a target="_blank" href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}">OSM 地图</a>`:'');
+    document.getElementById('result').style.display='block';
+  }catch(ex){
+    err.textContent='这次没查到：'+(ex.message||'网络错误')+'。请再点一次生成，或换一个城市。';
+  }
+  btn.disabled=false; btn.textContent='生成新地址 Get Another Address';
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',1600)}
+function copyText(s){navigator.clipboard.writeText(s).then(()=>toast('已复制 Copied'))}
+document.querySelectorAll('.row[data-copy]').forEach(r=>{r.onclick=()=>{if(!current)return;copyText(current[r.dataset.copy==='address'?'address':r.dataset.copy])}});
+document.getElementById('copyAllBtn').onclick=()=>{if(current)copyText(`${current.name}\n${current.gender}\n${current.phone}\n${current.address}`)};
+function getSaved(){try{return JSON.parse(localStorage.getItem('ag_saved')||'[]')}catch(e){return[]}}
+function setSaved(a){localStorage.setItem('ag_saved',JSON.stringify(a))}
+document.getElementById('saveBtn').onclick=()=>{
+  if(!current)return;
+  const note=prompt('请输入备注（可以留空）｜ Note')||'';
+  const a=getSaved(); a.unshift({note,...current}); setSaved(a); renderSaved(); toast('已保存 Saved');
+};
+function renderSaved(){
+  const a=getSaved(); const tb=document.getElementById('savedBody');
+  document.getElementById('savedEmpty').style.display=a.length?'none':'block';
+  document.getElementById('savedTable').style.display=a.length?'table':'none';
+  tb.innerHTML='';
+  a.forEach((en,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><button class="del">删除</button></td><td></td><td></td><td></td><td></td>`;
+    tr.children[1].textContent=en.note||''; tr.children[2].textContent=en.name; tr.children[3].textContent=en.phone; tr.children[4].textContent=en.address;
+    tr.querySelector('.del').onclick=()=>{const x=getSaved();x.splice(i,1);setSaved(x);renderSaved()};
+    tr.onclick=e=>{if(e.target.tagName!=='BUTTON')copyText(`${en.name}\n${en.gender}\n${en.phone}\n${en.address}`)};
+    tb.appendChild(tr);
+  });
+}
+const cSel=document.getElementById('countrySel'), tSel=document.getElementById('citySel');
+Object.keys(CITIES).forEach(cc=>{const o=document.createElement('option');o.value=cc;o.textContent=CITIES[cc].label;cSel.appendChild(o)});
+function fillCities(){tSel.innerHTML='';CITIES[cSel.value].cities.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.n;tSel.appendChild(o)})}
+cSel.onchange=()=>{fillCities();generate()};
+tSel.onchange=()=>generate();
+document.getElementById('genBtn').onclick=generate;
+fillCities();
+checkGate();
+</script>
+<script>
+(function () {
+  function lo7cToast(msg) {
+    var t = document.querySelector(".lo7c-toast");
+    if (!t) { t = document.createElement("div"); t.className = "lo7c-toast"; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._lo7h); t._lo7h = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+  function lo7cCopy(text, msg) {
+    function done() { lo7cToast(msg); }
+    function fb() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { lo7cToast("复制失败，请长按手动复制"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, fb); } else { fb(); }
+  }
+  document.querySelectorAll("[data-lo7c]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      var v = el.getAttribute("data-lo7c");
+      lo7cCopy(v, v.charAt(0) === "@" ? "已复制 X 账号 " + v : "已复制邮箱 " + v);
+    });
+  });
+})();
+</script>
+<!-- lo7-visit-ping -->
+<script>
+(function () {
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    if (qs.get('noping') === '1') { try { window.localStorage.setItem('lo7_noping', '1'); } catch (e) {} return; }
+    var muted = false, seen = false, seenKey = 'lo7_visit_pinged:' + window.location.pathname;
+    try { muted = window.localStorage.getItem('lo7_noping') === '1'; } catch (e) {}
+    try { seen = window.sessionStorage.getItem(seenKey) === '1'; } catch (e) {}
+    if (muted || seen) return;
+    try { window.sessionStorage.setItem(seenKey, '1'); } catch (e) {}
+    var title = "访问：GitHub主站 真实地址生成器应用";
+    var body = '页面路径：' + window.location.pathname + (document.referrer ? '\n来源：' + document.referrer : '');
+    var url = 'https://ntfy.sh/lo7-visits-pkpns2tgb5zh910y7p7frkjm4nma?title=' + encodeURIComponent(title);
+    var sent = false;
+    if (navigator.sendBeacon) { try { sent = navigator.sendBeacon(url, new Blob([body], { type: 'text/plain;charset=UTF-8' })); } catch (e) {} }
+    if (!sent && window.fetch) { try { window.fetch(url, { method: 'POST', body: body, mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(function () {}); } catch (e) {} }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
